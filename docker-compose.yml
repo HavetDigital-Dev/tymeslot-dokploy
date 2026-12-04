@@ -76,6 +76,29 @@ services:
     networks:
       - default
 
+  # Abonnement Outlook : les rendez-vous pris sur la page, en ICS.
+  # L'URL publique contient OUTLOOK_FEED_TOKEN. Ne pas la partager.
+  outlook-feed:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/scripts/outlook-feed.sh"]
+    environment:
+      RADICALE_PASSWORD: ${RADICALE_PASSWORD}
+      OUTLOOK_FEED_TOKEN: ${OUTLOOK_FEED_TOKEN}
+    volumes:
+      - ./scripts/outlook-feed.sh:/scripts/outlook-feed.sh:ro
+    networks:
+      - default
+      - dokploy-network
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=dokploy-network
+      - traefik.http.routers.outlookfeed.rule=Host(`agenda.hdorbite.com`) && Path(`/calendrier/${OUTLOOK_FEED_TOKEN}.ics`)
+      - traefik.http.routers.outlookfeed.priority=200
+      - traefik.http.routers.outlookfeed.entrypoints=web,websecure
+      - traefik.http.routers.outlookfeed.tls.certResolver=letsencrypt
+      - traefik.http.services.outlookfeed.loadbalancer.server.port=8080
+
 volumes:
   tymeslot_data:
     name: tymeslot_data
