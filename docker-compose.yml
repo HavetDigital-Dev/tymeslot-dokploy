@@ -26,6 +26,10 @@ services:
       OUTLOOK_STATE_SECRET: ${OUTLOOK_STATE_SECRET:-}
       REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-true}
       EMAIL_ADAPTER: ${EMAIL_ADAPTER:-test}
+      # Calendrier local (Radicale) sur le réseau Docker, en plus du flux Outlook.
+      ALLOW_PRIVATE_IPS_FOR_CALENDAR: "true"
+    depends_on:
+      - radicale
     volumes:
       - tymeslot_data:/app/data
       - tymeslot_pg:/var/lib/postgresql/data
@@ -55,11 +59,30 @@ services:
       - traefik.http.routers.tymeslot.tls.certResolver=letsencrypt
       - traefik.http.services.tymeslot.loadbalancer.server.port=4000
 
+  # Destination des réservations. Outlook (ICS) reste en lecture seule.
+  # Pas d'exposition publique : joignable seulement par Tymeslot.
+  radicale:
+    image: tomsquest/docker-radicale:3.9.2.0
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/scripts/radicale-init.sh"]
+    environment:
+      RADICALE_USER: agenda
+      RADICALE_PASSWORD: ${RADICALE_PASSWORD}
+      TAKE_FILE_OWNERSHIP: "true"
+    volumes:
+      - radicale_data:/data
+      - ./radicale/config:/config/config:ro
+      - ./scripts/radicale-init.sh:/scripts/radicale-init.sh:ro
+    networks:
+      - default
+
 volumes:
   tymeslot_data:
     name: tymeslot_data
   tymeslot_pg:
     name: tymeslot_pg
+  radicale_data:
+    name: tymeslot_radicale_data
 
 networks:
   default:
