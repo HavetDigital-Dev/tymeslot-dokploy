@@ -1,0 +1,68 @@
+# Tymeslot — déploiement Dokploy
+# Image officielle: https://hub.docker.com/r/luka1thb/tymeslot
+#
+# Variables requises dans Dokploy (Environment):
+#   SECRET_KEY_BASE, PHX_HOST
+# Optionnel Outlook:
+#   OUTLOOK_CLIENT_ID, OUTLOOK_CLIENT_SECRET, OUTLOOK_STATE_SECRET
+
+services:
+  tymeslot:
+    image: luka1thb/tymeslot:latest
+    restart: unless-stopped
+    expose:
+      - "4000"
+    environment:
+      DEPLOYMENT_TYPE: docker
+      PORT: "4000"
+      URL_SCHEME: https
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      PHX_HOST: ${PHX_HOST:-agenda.hdorbite.com}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:-}
+      OUTLOOK_CLIENT_ID: ${OUTLOOK_CLIENT_ID:-}
+      OUTLOOK_CLIENT_SECRET: ${OUTLOOK_CLIENT_SECRET:-}
+      OUTLOOK_STATE_SECRET: ${OUTLOOK_STATE_SECRET:-}
+      REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-true}
+    volumes:
+      - tymeslot_data:/app/data
+      - tymeslot_pg:/var/lib/postgresql/data
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run/postgresql:mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETUID
+      - SETGID
+    networks:
+      - default
+      - dokploy-network
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=dokploy-network
+      - traefik.http.routers.tymeslot.rule=Host(`agenda.hdorbite.com`)
+      - traefik.http.routers.tymeslot.entrypoints=web,websecure
+      - traefik.http.routers.tymeslot.tls.certResolver=letsencrypt
+      - traefik.http.services.tymeslot.loadbalancer.server.port=4000
+
+volumes:
+  tymeslot_data:
+    name: tymeslot_data
+  tymeslot_pg:
+    name: tymeslot_pg
+
+networks:
+  default:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.250.88.0/24
+          gateway: 10.250.88.1
+  dokploy-network:
+    external: true
