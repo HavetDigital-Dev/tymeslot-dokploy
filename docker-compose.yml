@@ -85,6 +85,7 @@ services:
     environment:
       RADICALE_PASSWORD: ${RADICALE_PASSWORD}
       OUTLOOK_FEED_TOKEN: ${OUTLOOK_FEED_TOKEN}
+      FEED_PATH_FIX: "1"
     volumes:
       - ./scripts/outlook-feed.sh:/scripts/outlook-feed.sh:ro
     networks:
