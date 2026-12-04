@@ -16,7 +16,10 @@ server {
     server_name _;
 
     location / {
-        proxy_pass http://radicale:5232/agenda/rdv/;
+        # Le chemin public (/calendrier/<jeton>.ics) ne doit pas être
+        # recollé après /agenda/rdv/, sinon Radicale répond 403.
+        rewrite ^ /agenda/rdv/ break;
+        proxy_pass http://radicale:5232;
         proxy_http_version 1.1;
         proxy_set_header Authorization "Basic ${basic}";
         proxy_set_header Accept "text/calendar";
