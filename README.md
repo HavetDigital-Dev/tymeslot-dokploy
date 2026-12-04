@@ -33,35 +33,16 @@ REGISTRATION_ENABLED=true
    - HTTPS : ON  
 4. Deploy
 
-### C. Email (sinon pas de mail de confirmation)
-Sans SMTP, Docker jette **tous** les mails (`EMAIL_ADAPTER=test`). Ajoute dans Dokploy → Environment :
-
-```env
-EMAIL_ADAPTER=smtp
-EMAIL_FROM_NAME=Tymeslot
-EMAIL_FROM_ADDRESS=noreply@hdorbite.com
-SMTP_HOST=smtp.ton-fournisseur.com
-SMTP_PORT=587
-SMTP_USERNAME=...
-SMTP_PASSWORD=...
-```
-
-Puis Redeploy. Contournement urgent : dans le terminal du container —
-
-```bash
-su - postgres -c "psql -d tymeslot -c \"UPDATE users SET verified_at = NOW() WHERE verified_at IS NULL;\""
-```
-
-### D. Créer ton compte admin
+### C. Créer ton compte admin
 1. Ouvre `https://agenda.hdorbite.com`  
-2. Inscris-toi avec ton email (après SMTP, ou confirme via SQL ci-dessus)  
-3. Le 1er compte est admin automatiquement. Sinon :
+2. Inscris-toi avec ton email / mot de passe — **pas de mail de confirmation** (auto-verify au démarrage)  
+3. Connecte-toi tout de suite. Le 1er compte est admin automatiquement. Sinon :
 
 ```bash
 bin/tymeslot rpc 'Tymeslot.Release.promote_admin("TON_EMAIL")'
 ```
 
-### E. Connecter Outlook (Azure)
+### D. Connecter Outlook (Azure)
 1. Va sur [https://entra.microsoft.com](https://entra.microsoft.com)  
 2. **Applications** → **App registrations** → **New registration**  
 3. Nom : `Tymeslot`  
@@ -87,7 +68,7 @@ OUTLOOK_STATE_SECRET=<random hex 32>
 9. Redeploy  
 10. Dans Tymeslot → Settings / Integrations → connecte **Outlook**
 
-### F. Créer un type de rendez-vous
+### E. Créer un type de rendez-vous
 1. Crée un meeting type (ex. 30 min)  
 2. Définis tes horaires de dispo  
 3. Copie le lien public de réservation  

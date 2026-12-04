@@ -12,6 +12,8 @@ services:
     restart: unless-stopped
     expose:
       - "4000"
+    # Skip confirmation email: auto-verify à l'inscription
+    entrypoint: ["/bin/bash", "/scripts/auto-verify-entrypoint.sh"]
     environment:
       DEPLOYMENT_TYPE: docker
       PORT: "4000"
@@ -23,17 +25,11 @@ services:
       OUTLOOK_CLIENT_SECRET: ${OUTLOOK_CLIENT_SECRET:-}
       OUTLOOK_STATE_SECRET: ${OUTLOOK_STATE_SECRET:-}
       REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-true}
-      # Sans SMTP, EMAIL_ADAPTER=test (défaut Docker) jette tous les mails
       EMAIL_ADAPTER: ${EMAIL_ADAPTER:-test}
-      EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Tymeslot}
-      EMAIL_FROM_ADDRESS: ${EMAIL_FROM_ADDRESS:-noreply@hdorbite.com}
-      SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USERNAME: ${SMTP_USERNAME:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
     volumes:
       - tymeslot_data:/app/data
       - tymeslot_pg:/var/lib/postgresql/data
+      - ./scripts/auto-verify-entrypoint.sh:/scripts/auto-verify-entrypoint.sh:ro
     read_only: true
     tmpfs:
       - /tmp
